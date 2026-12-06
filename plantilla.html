@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACADEM | Catálogo de la Revista Matemática de ESPOL</title>
+<meta name="description" content="Explora las áreas temáticas de la Revista de Matemática de ESPOL en ACADEM.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://ritaparedesr.github.io/academ-catalogo-revistamatematicas/">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#fff; --paper-raised:#f6f7f8; --ink:#20252b; --ink-soft:#555e68;
+    --hairline:#d9dfe3; --accent:#006b96;
+/*__COLORES__*/}
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--paper);color:var(--ink);font-family:'Inter',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;}
+  a{color:inherit;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px 80px;}
+
+  header.masthead{padding:28px 24px 26px;border-bottom:1px solid var(--hairline);margin-bottom:28px;}
+  .masthead-inner{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:24px;}
+  .brand-logo{height:96px;width:auto;max-width:100%;object-fit:contain;flex-shrink:0;display:block;}
+  .eyebrow{font-size:13px;color:var(--ink-soft);letter-spacing:.02em;margin-bottom:10px;}
+  h1{font-weight:600;font-size:clamp(30px,4vw,42px);letter-spacing:-.035em;line-height:1.08;margin:0 0 8px;}
+  .sub{font-size:16px;color:var(--ink-soft);max-width:60ch;line-height:1.55;margin:0;}
+  .sub strong{color:var(--ink);font-weight:600;}
+  .journal-link{display:inline-block;margin-top:12px;color:var(--accent);font-size:14px;text-decoration:underline;text-underline-offset:3px;}
+
+  .cats-heading{font-size:21px;margin:0 0 16px;font-weight:600;}
+  .cat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:28px;}
+  .cat-card{--cc:var(--accent);display:flex;align-items:center;gap:12px;min-height:76px;padding:14px;background:#fff;border:1px solid var(--hairline);border-left:4px solid var(--cc);border-radius:4px;}
+  .cat-icon{display:grid;place-items:center;width:38px;height:38px;flex-shrink:0;color:var(--cc);background:color-mix(in srgb,var(--cc) 9%,white);border-radius:4px;}
+  .cat-icon svg{width:22px;height:22px;}
+  .cat-name{display:block;font-size:14px;font-weight:600;line-height:1.35;}
+  .cat-count{display:block;font-size:13px;color:var(--ink-soft);margin-top:4px;}
+
+  footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--hairline);font-size:12.5px;color:var(--ink-soft);}
+  footer a{color:var(--accent);}
+
+  @media(max-width:760px){.cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  @media(max-width:560px){.masthead-inner{flex-direction:column;align-items:flex-start;gap:16px;}.brand-logo{height:76px;}}
+  @media(max-width:480px){.cat-grid{grid-template-columns:1fr;}.wrap{padding-inline:16px;}}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <img class="brand-logo" src="__LOGO__" alt="Logo de ACADEM — AcademiaEmpresa" width="123" height="96">
+    <div>
+      <div class="eyebrow">AcademiaEmpresa · Catálogo de publicaciones académicas</div>
+      <h1>ACADEM</h1>
+      <p class="sub">Catálogo de la Revista de Matemática de ESPOL, organizado en <strong>__NCAT__ áreas temáticas</strong>.</p>
+      <a class="journal-link" href="https://www.revistas.espol.edu.ec/index.php/matematica/es/about">Consultar la revista Matemática ↗</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <h2 class="cats-heading">Categorías</h2>
+  <div class="cat-grid" id="catGrid"></div>
+
+  <footer>
+    ACADEM · AcademiaEmpresa. Fuente: <a href="https://www.revistas.espol.edu.ec/index.php/matematica/es/about">Revista de Matemática de ESPOL</a>. Clasificación temática según el área predominante de cada artículo.
+  </footer>
+</div>
+
+<script>
+/* DATA se conserva en la página (aunque no se muestre la lista de artículos)
+   porque rebuild_index.py y el scraper la leen desde index.html. */
+const DATA = __DATA__;
+const ICONS = __ICONOS__;
+
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const slug = s => norm(s).replace(/ /g,'-');
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+const counts = {};
+DATA.articles.forEach(a => { counts[a.category] = (counts[a.category] || 0) + 1; });
+
+document.getElementById('catGrid').innerHTML = DATA.categories.map(cat => `
+  <div class="cat-card" style="--cc:var(--c-${slug(cat.name)})">
+    <span class="cat-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[cat.name]}</svg></span>
+    <span><span class="cat-name">${esc(cat.name)}</span><span class="cat-count">${counts[cat.name] || 0} artículos</span></span>
+  </div>`).join('');
+</script>
+</body>
+</html>

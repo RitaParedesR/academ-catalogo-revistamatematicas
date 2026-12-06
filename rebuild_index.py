@@ -79,7 +79,7 @@ PLANTILLA = open("plantilla.html", encoding="utf-8").read()
 
 dump = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
 out = (PLANTILLA
-       .replace("__COLORES__", css_colores)
+       .replace("/*__COLORES__*/", css_colores)
        .replace("__LOGO__", logo)
        .replace("__NCAT__", str(len(CATEGORIAS)))
        .replace("__DATA__", dump(data))

@@ -15,6 +15,7 @@ organizados en 13 áreas:
 - Salud
 - Educación
 - Política y Demografía
+
 🔗 Ver el catálogo: [https://ritaparedesr.github.io/academ-catalogo-revistamatematicas/]
 
 ## Funciones

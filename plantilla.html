@@ -63,6 +63,26 @@
   .cite{font-size:12.5px;color:var(--ink-soft);}
   .tag2{display:inline-block;font-size:12px;color:var(--ink-soft);margin-left:8px;}
 
+
+  .nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px;}
+  .nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--hairline);border-radius:999px;background:var(--paper-raised);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;}
+  .nav a:hover{border-color:var(--accent);color:var(--accent);}
+  .nav a.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  a.back-btn{text-decoration:none;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px;}
+  .chip-link{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--hairline);border-radius:6px;background:#fff;color:var(--ink);font-size:14px;text-decoration:none;box-shadow:0 1px 2px rgba(32,36,46,.06);}
+  .chip-link:hover{border-color:var(--accent);color:var(--accent);}
+  .chip-link small{color:var(--ink-soft);font-size:12px;}
+  .year-grid .chip-link{font-size:16px;font-weight:600;min-height:48px;padding:0 20px;}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 20px;}
+  .toolbar input,.toolbar select{min-height:44px;padding:0 12px;border:1px solid var(--hairline);border-radius:6px;background:#fff;color:var(--ink);font:inherit;font-size:15px;}
+  .toolbar input{flex:1 1 260px;}
+  .view-title{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0 0 6px;}
+  .tag{display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:4px;background:#f2f4f6;color:var(--ink);border-left:3px solid var(--tc, var(--accent));text-decoration:none;margin-right:8px;}
+  .tag:hover{background:#e8edf0;}
+  .au{color:inherit;text-decoration:none;}
+  .au:hover{color:var(--accent);text-decoration:underline;}
+
   footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--hairline);font-size:12.5px;color:var(--ink-soft);}
   footer a{color:var(--accent);}
 
@@ -75,28 +95,24 @@
 
 <header class="masthead">
   <div class="masthead-inner">
-      <img class="brand-logo" src="logo.png?v=1" alt="Logo de ACADEM — AcademiaEmpresa" width="123" height="96">    <div>
+    <img class="brand-logo" src="__LOGO__" alt="Logo de ACADEM — AcademiaEmpresa" width="123" height="96">
+    <div>
       <div class="eyebrow">AcademiaEmpresa · Catálogo de publicaciones académicas</div>
       <h1>ACADEM</h1>
-      <p class="sub">Catálogo de la Revista Matemática de ESPOL, organizado en <strong>__NCAT__ áreas temáticas</strong>. Elija una categoría para ver sus artículos.</p>
+      <p class="sub">Catálogo de la Revista de Matemática de ESPOL, organizado en <strong>__NCAT__ áreas temáticas</strong>. Explore por categoría, autor o año.</p>
       <a class="journal-link" href="https://www.revistas.espol.edu.ec/index.php/matematica/es/about">Consultar la revista Matemática ↗</a>
     </div>
   </div>
 </header>
 
 <div class="wrap">
-  <section id="viewCats">
-    <h2 class="cats-heading">Categorías</h2>
-    <p class="cats-hint">Haga clic en una categoría para ver sus artículos.</p>
-    <div class="cat-grid" id="catGrid"></div>
-  </section>
-
-  <section id="viewCat" hidden>
-    <button type="button" class="back-btn" id="backBtn">← Volver a las categorías</button>
-    <h2 class="cat-title" id="catTitle"></h2>
-    <p class="results-line" id="resultsLine" role="status" aria-live="polite"></p>
-    <div class="article-list" id="articleList"></div>
-  </section>
+  <nav class="nav" id="nav" aria-label="Navegación del catálogo">
+    <a href="#" data-k="cats">Categorías</a>
+    <a href="#todos" data-k="todos">Todos los artículos</a>
+    <a href="#autores" data-k="autores">Por autor</a>
+    <a href="#anios" data-k="anios">Por año</a>
+  </nav>
+  <main id="main"></main>
 
   <footer>
     ACADEM · AcademiaEmpresa. Fuente: <a href="https://www.revistas.espol.edu.ec/index.php/matematica/es/about">Revista de Matemática de ESPOL</a>. Clasificación temática según el área predominante de cada artículo.
@@ -112,66 +128,130 @@ const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 const slug = s => norm(s).replace(/ /g,'-');
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
-const catGrid = document.getElementById('catGrid');
-const articleList = document.getElementById('articleList');
-const resultsLine = document.getElementById('resultsLine');
-const viewCats = document.getElementById('viewCats');
-const viewCat = document.getElementById('viewCat');
-const catTitle = document.getElementById('catTitle');
+const main = document.getElementById('main');
+const navLinks = [...document.querySelectorAll('#nav a')];
+const byIssue = (x,y) => (y.year-x.year) || (y.vol-x.vol) || (y.num-x.num);
 
 const counts = {};
 DATA.articles.forEach(a => { counts[a.category] = (counts[a.category] || 0) + 1; });
 
+const authorMap = {};
+DATA.articles.forEach(a => a.alist.forEach(p => { (authorMap[p[1]] = authorMap[p[1]] || []).push(a); }));
+const authorNames = Object.keys(authorMap).sort((x,y) => x.localeCompare(y,'es',{sensitivity:'base'}));
+const yearMap = {};
+DATA.articles.forEach(a => { (yearMap[a.year] = yearMap[a.year] || []).push(a); });
+const years = Object.keys(yearMap).map(Number).sort((x,y) => y-x);
+
 const iconSvg = name => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
 const colorOf = name => `var(--c-${slug(name)}, var(--accent))`;
+const plural = n => `${n} artículo${n === 1 ? '' : 's'}`;
 
-function renderCats(){
-  catGrid.innerHTML = '';
-  DATA.categories.forEach(cat => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'cat-card';
-    btn.style.setProperty('--cc', colorOf(cat.name));
-    btn.innerHTML = `<span class="cat-icon">${iconSvg(cat.name)}</span>
-      <span><span class="cat-name">${esc(cat.name)}</span><span class="cat-count">${counts[cat.name] || 0} artículos</span></span>`;
-    /* Cambiar el hash crea una entrada en el historial: el botón Atrás del navegador vuelve a las categorías */
-    btn.addEventListener('click', () => { location.hash = slug(cat.name); });
-    catGrid.appendChild(btn);
+function articleRow(a, i){
+  const au = a.alist.map(p => `<a class="au" href="#autor-${slug(p[1])}">${esc(p[0])}</a>`).join(', ');
+  return `<div class="article">
+    <div class="article-num">${String(i+1).padStart(2,'0')}</div>
+    <div class="article-body">
+      <p class="article-title"><a class="alink" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></p>
+      <p class="article-authors">${au}</p>
+      <a class="tag" style="--tc:${colorOf(a.category)}" href="#${slug(a.category)}">${esc(a.category)}</a>${a.sec ? `<span class="tag2">También: ${esc(a.sec)}</span>` : ''}
+      <span class="cite">Vol. ${a.vol}, Núm. ${a.num} · ${a.year}</span>
+    </div>
+  </div>`;
+}
+const articleList = list => `<div class="article-list">${list.map(articleRow).join('')}</div>`;
+const backLink = (href, text) => `<a class="back-btn" href="${href}">← ${text}</a>`;
+
+function viewCats(){
+  main.innerHTML = `<h2 class="cats-heading">Categorías</h2>
+    <p class="cats-hint">Haga clic en una categoría para ver sus artículos.</p>
+    <div class="cat-grid">${DATA.categories.map(c => `
+      <a class="cat-card" style="--cc:${colorOf(c.name)};text-decoration:none" href="#${slug(c.name)}">
+        <span class="cat-icon">${iconSvg(c.name)}</span>
+        <span><span class="cat-name">${esc(c.name)}</span><span class="cat-count">${plural(counts[c.name] || 0)}</span></span>
+      </a>`).join('')}</div>`;
+}
+
+function viewCategory(cat){
+  const list = DATA.articles.filter(a => a.category === cat.name).sort(byIssue);
+  main.innerHTML = `${backLink('#','Volver a las categorías')}
+    <h2 class="cat-title" style="--cc:${colorOf(cat.name)}"><span class="cat-icon">${iconSvg(cat.name)}</span>${esc(cat.name)}</h2>
+    <p class="results-line">${plural(list.length)}</p>${articleList(list)}`;
+}
+
+function viewAll(){
+  main.innerHTML = `<h2 class="view-title">Todos los artículos</h2>
+    <p class="results-line">${plural(DATA.articles.length)}</p>
+    <div class="toolbar">
+      <select id="sortSel" aria-label="Ordenar por">
+        <option value="new">Más recientes primero</option>
+        <option value="old">Más antiguos primero</option>
+        <option value="title">Título (A–Z)</option>
+      </select>
+    </div>
+    <div id="allList"></div>`;
+  const draw = () => {
+    const m = document.getElementById('sortSel').value;
+    const l = [...DATA.articles];
+    if (m === 'new') l.sort(byIssue);
+    else if (m === 'old') l.sort((x,y) => -byIssue(x,y));
+    else l.sort((x,y) => x.title.localeCompare(y.title,'es',{sensitivity:'base'}));
+    document.getElementById('allList').innerHTML = articleList(l);
+  };
+  document.getElementById('sortSel').addEventListener('change', draw);
+  draw();
+}
+
+function viewAuthors(){
+  main.innerHTML = `<h2 class="view-title">Por autor</h2>
+    <p class="results-line">${authorNames.length} autores. Elija uno para ver sus artículos.</p>
+    <div class="toolbar"><input type="search" id="auSearch" placeholder="Buscar autor…" aria-label="Buscar autor" autocomplete="off"></div>
+    <div class="chips" id="auChips">${authorNames.map(n => `<a class="chip-link" data-n="${esc(norm(n))}" href="#autor-${slug(n)}">${esc(n)} <small>${authorMap[n].length}</small></a>`).join('')}</div>`;
+  document.getElementById('auSearch').addEventListener('input', e => {
+    const q = norm(e.target.value);
+    document.querySelectorAll('#auChips a').forEach(el => { el.hidden = q && !q.split(' ').every(t => el.dataset.n.includes(t)); });
   });
 }
 
-function showCategory(cat){
-  const list = DATA.articles
-    .filter(a => a.category === cat.name)
-    .sort((a,b) => (b.year-a.year) || (b.vol-a.vol) || (b.num-a.num));
-  catTitle.style.setProperty('--cc', colorOf(cat.name));
-  catTitle.innerHTML = `<span class="cat-icon">${iconSvg(cat.name)}</span>${esc(cat.name)}`;
-  resultsLine.textContent = `${list.length} artículo${list.length === 1 ? '' : 's'}`;
-  articleList.innerHTML = list.map((a,i) => `
-    <div class="article">
-      <div class="article-num">${String(i+1).padStart(2,'0')}</div>
-      <div class="article-body">
-        <p class="article-title"><a class="alink" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></p>
-        <p class="article-authors">${esc(a.authors)}</p>
-        <span class="cite">Vol. ${a.vol}, Núm. ${a.num} · ${a.year}</span>${a.sec ? `<span class="tag2">También: ${esc(a.sec)}</span>` : ''}
-      </div>
-    </div>`).join('');
-  viewCats.hidden = true;
-  viewCat.hidden = false;
+function viewAuthor(name){
+  const list = authorMap[name].slice().sort(byIssue);
+  main.innerHTML = `${backLink('#autores','Volver a los autores')}
+    <h2 class="view-title">${esc(name)}</h2>
+    <p class="results-line">${plural(list.length)}</p>${articleList(list)}`;
+}
+
+function viewYears(){
+  main.innerHTML = `<h2 class="view-title">Por año</h2>
+    <p class="results-line">Elija un año para ver sus artículos.</p>
+    <div class="chips year-grid">${years.map(y => `<a class="chip-link" href="#anio-${y}">${y} <small>${yearMap[y].length}</small></a>`).join('')}</div>`;
+}
+
+function viewYear(y){
+  const list = yearMap[y].slice().sort(byIssue);
+  main.innerHTML = `${backLink('#anios','Volver a los años')}
+    <h2 class="view-title">Artículos de ${y}</h2>
+    <p class="results-line">${plural(list.length)}</p>${articleList(list)}`;
 }
 
 function route(){
   const h = decodeURIComponent(location.hash.slice(1));
-  const cat = DATA.categories.find(c => slug(c.name) === h);
-  if (cat) showCategory(cat);
-  else { viewCat.hidden = true; viewCats.hidden = false; }
+  let key = 'cats';
+  if (h === 'todos'){ key = 'todos'; viewAll(); }
+  else if (h === 'autores'){ key = 'autores'; viewAuthors(); }
+  else if (h.startsWith('autor-')){
+    const n = authorNames.find(x => slug(x) === h.slice(6));
+    key = 'autores'; n ? viewAuthor(n) : viewAuthors();
+  }
+  else if (h === 'anios'){ key = 'anios'; viewYears(); }
+  else if (h.startsWith('anio-') && yearMap[h.slice(5)]){ key = 'anios'; viewYear(+h.slice(5)); }
+  else {
+    const cat = DATA.categories.find(c => slug(c.name) === h);
+    cat ? viewCategory(cat) : viewCats();
+  }
+  navLinks.forEach(l => { const on = l.dataset.k === key; l.classList.toggle('on', on); on ? l.setAttribute('aria-current','page') : l.removeAttribute('aria-current'); });
   window.scrollTo(0, 0);
 }
 
-document.getElementById('backBtn').addEventListener('click', () => { location.hash = ''; });
-
 window.addEventListener('hashchange', route);
-renderCats();
 route();
 </script>
 </body>

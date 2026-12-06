@@ -16,12 +16,13 @@
   :root{
     --paper:#fff; --paper-raised:#f6f7f8; --ink:#20252b; --ink-soft:#555e68;
     --hairline:#d9dfe3; --accent:#006b96;
-/*__COLORES__*/}
+/*__COLORES__*/
+  }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{background:var(--paper);color:var(--ink);font-family:'Inter',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;}
   a{color:inherit;}
-  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
   .wrap{max-width:1120px;margin:0 auto;padding:0 24px 80px;}
 
   header.masthead{padding:28px 24px 26px;border-bottom:1px solid var(--hairline);margin-bottom:28px;}
@@ -33,21 +34,41 @@
   .sub strong{color:var(--ink);font-weight:600;}
   .journal-link{display:inline-block;margin-top:12px;color:var(--accent);font-size:14px;text-decoration:underline;text-underline-offset:3px;}
 
-  .cats-heading{font-size:21px;margin:0 0 16px;font-weight:600;}
+  .cats-heading{font-size:21px;margin:0 0 6px;font-weight:600;}
+  .cats-hint{font-size:14px;color:var(--ink-soft);margin:0 0 16px;}
   .cat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:32px;}
-  .cat-card{--cc:var(--accent);display:flex;align-items:center;gap:14px;min-height:92px;padding:18px 18px;background:#fff;border:1px solid var(--hairline);border-left:6px solid var(--cc, var(--accent));border-radius:8px;box-shadow:0 2px 6px rgba(32,36,46,.08);transition:box-shadow .15s,transform .15s;}
+  .cat-card{--cc:var(--accent);position:relative;display:flex;align-items:center;gap:14px;min-height:92px;padding:18px 34px 18px 18px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;background:#fff;border:1px solid var(--hairline);border-left:6px solid var(--cc, var(--accent));border-radius:8px;box-shadow:0 2px 6px rgba(32,36,46,.08);transition:box-shadow .15s,transform .15s,background .15s;}
   .cat-card:hover{box-shadow:0 6px 16px rgba(32,36,46,.14);transform:translateY(-2px);}
+  .cat-card.active{background:#eaf3f7;border-color:var(--accent);border-left-color:var(--cc, var(--accent));outline:2px solid var(--accent);outline-offset:-2px;}
+  .cat-card.active::after{content:'✓';position:absolute;right:14px;top:12px;color:var(--accent);font-weight:700;}
   .cat-icon{display:grid;place-items:center;width:48px;height:48px;flex-shrink:0;color:var(--cc, var(--accent));background:color-mix(in srgb,var(--cc, var(--accent)) 14%,white);border-radius:8px;}
   .cat-icon svg{width:28px;height:28px;}
   .cat-name{display:block;font-size:16px;font-weight:700;line-height:1.3;}
   .cat-count{display:block;font-size:13px;color:var(--ink-soft);margin-top:4px;}
+
+  .back-btn{display:inline-flex;align-items:center;gap:8px;margin:0 0 20px;padding:10px 16px;border:1px solid var(--accent);border-radius:6px;background:#fff;color:var(--accent);font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:44px;}
+  .back-btn:hover{background:var(--accent);color:#fff;}
+  .cat-title{display:flex;align-items:center;gap:14px;margin:0 0 6px;font-size:26px;font-weight:700;letter-spacing:-.02em;}
+  .cat-title .cat-icon{width:44px;height:44px;}
+  .cat-title .cat-icon svg{width:26px;height:26px;}
+  [hidden]{display:none !important;}
+  .results-line{font-size:14px;color:var(--ink-soft);margin:0 0 8px;}
+  .article{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--hairline);align-items:flex-start;}
+  .article-num{font-size:13px;color:var(--ink-soft);width:34px;flex-shrink:0;padding-top:2px;}
+  .article-body{flex:1;min-width:0;}
+  .article-title{font-size:17px;font-weight:600;line-height:1.4;margin:0 0 4px;}
+  .alink{text-decoration:none;color:var(--accent);}
+  .alink:hover{text-decoration:underline;}
+  .article-authors{font-size:14px;color:var(--ink-soft);margin:0 0 6px;}
+  .cite{font-size:12.5px;color:var(--ink-soft);}
+  .tag2{display:inline-block;font-size:12px;color:var(--ink-soft);margin-left:8px;}
 
   footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--hairline);font-size:12.5px;color:var(--ink-soft);}
   footer a{color:var(--accent);}
 
   @media(max-width:760px){.cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
   @media(max-width:560px){.masthead-inner{flex-direction:column;align-items:flex-start;gap:16px;}.brand-logo{height:76px;}}
-  @media(max-width:480px){.cat-grid{grid-template-columns:1fr;}.wrap{padding-inline:16px;}}
+  @media(max-width:480px){.cat-grid{grid-template-columns:1fr;}.wrap{padding-inline:16px;}.article{gap:8px;}.article-num{width:24px;}}
 </style>
 </head>
 <body>
@@ -58,15 +79,25 @@
     <div>
       <div class="eyebrow">AcademiaEmpresa · Catálogo de publicaciones académicas</div>
       <h1>ACADEM</h1>
-      <p class="sub">Catálogo de la Revista de Matemática de ESPOL, organizado en <strong>__NCAT__ áreas temáticas</strong>.</p>
+      <p class="sub">Catálogo de la Revista de Matemática de ESPOL, organizado en <strong>__NCAT__ áreas temáticas</strong>. Elija una categoría para ver sus artículos.</p>
       <a class="journal-link" href="https://www.revistas.espol.edu.ec/index.php/matematica/es/about">Consultar la revista Matemática ↗</a>
     </div>
   </div>
 </header>
 
 <div class="wrap">
-  <h2 class="cats-heading">Categorías</h2>
-  <div class="cat-grid" id="catGrid"></div>
+  <section id="viewCats">
+    <h2 class="cats-heading">Categorías</h2>
+    <p class="cats-hint">Haga clic en una categoría para ver sus artículos.</p>
+    <div class="cat-grid" id="catGrid"></div>
+  </section>
+
+  <section id="viewCat" hidden>
+    <button type="button" class="back-btn" id="backBtn">← Volver a las categorías</button>
+    <h2 class="cat-title" id="catTitle"></h2>
+    <p class="results-line" id="resultsLine" role="status" aria-live="polite"></p>
+    <div class="article-list" id="articleList"></div>
+  </section>
 
   <footer>
     ACADEM · AcademiaEmpresa. Fuente: <a href="https://www.revistas.espol.edu.ec/index.php/matematica/es/about">Revista de Matemática de ESPOL</a>. Clasificación temática según el área predominante de cada artículo.
@@ -74,8 +105,7 @@
 </div>
 
 <script>
-/* DATA se conserva en la página (aunque no se muestre la lista de artículos)
-   porque rebuild_index.py y el scraper la leen desde index.html. */
+/* DATA se conserva en la página porque rebuild_index.py y el scraper la leen desde index.html. */
 const DATA = __DATA__;
 const ICONS = __ICONOS__;
 
@@ -83,14 +113,67 @@ const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 const slug = s => norm(s).replace(/ /g,'-');
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
+const catGrid = document.getElementById('catGrid');
+const articleList = document.getElementById('articleList');
+const resultsLine = document.getElementById('resultsLine');
+const viewCats = document.getElementById('viewCats');
+const viewCat = document.getElementById('viewCat');
+const catTitle = document.getElementById('catTitle');
+
 const counts = {};
 DATA.articles.forEach(a => { counts[a.category] = (counts[a.category] || 0) + 1; });
 
-document.getElementById('catGrid').innerHTML = DATA.categories.map(cat => `
-  <div class="cat-card" style="--cc:var(--c-${slug(cat.name)})">
-    <span class="cat-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[cat.name]}</svg></span>
-    <span><span class="cat-name">${esc(cat.name)}</span><span class="cat-count">${counts[cat.name] || 0} artículos</span></span>
-  </div>`).join('');
+const iconSvg = name => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
+const colorOf = name => `var(--c-${slug(name)}, var(--accent))`;
+
+function renderCats(){
+  catGrid.innerHTML = '';
+  DATA.categories.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cat-card';
+    btn.style.setProperty('--cc', colorOf(cat.name));
+    btn.innerHTML = `<span class="cat-icon">${iconSvg(cat.name)}</span>
+      <span><span class="cat-name">${esc(cat.name)}</span><span class="cat-count">${counts[cat.name] || 0} artículos</span></span>`;
+    /* Cambiar el hash crea una entrada en el historial: el botón Atrás del navegador vuelve a las categorías */
+    btn.addEventListener('click', () => { location.hash = slug(cat.name); });
+    catGrid.appendChild(btn);
+  });
+}
+
+function showCategory(cat){
+  const list = DATA.articles
+    .filter(a => a.category === cat.name)
+    .sort((a,b) => (b.year-a.year) || (b.vol-a.vol) || (b.num-a.num));
+  catTitle.style.setProperty('--cc', colorOf(cat.name));
+  catTitle.innerHTML = `<span class="cat-icon">${iconSvg(cat.name)}</span>${esc(cat.name)}`;
+  resultsLine.textContent = `${list.length} artículo${list.length === 1 ? '' : 's'}`;
+  articleList.innerHTML = list.map((a,i) => `
+    <div class="article">
+      <div class="article-num">${String(i+1).padStart(2,'0')}</div>
+      <div class="article-body">
+        <p class="article-title"><a class="alink" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></p>
+        <p class="article-authors">${esc(a.authors)}</p>
+        <span class="cite">Vol. ${a.vol}, Núm. ${a.num} · ${a.year}</span>${a.sec ? `<span class="tag2">También: ${esc(a.sec)}</span>` : ''}
+      </div>
+    </div>`).join('');
+  viewCats.hidden = true;
+  viewCat.hidden = false;
+}
+
+function route(){
+  const h = decodeURIComponent(location.hash.slice(1));
+  const cat = DATA.categories.find(c => slug(c.name) === h);
+  if (cat) showCategory(cat);
+  else { viewCat.hidden = true; viewCats.hidden = false; }
+  window.scrollTo(0, 0);
+}
+
+document.getElementById('backBtn').addEventListener('click', () => { location.hash = ''; });
+
+window.addEventListener('hashchange', route);
+renderCats();
+route();
 </script>
 </body>
 </html>
